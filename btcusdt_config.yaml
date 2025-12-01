@@ -1,0 +1,108 @@
+# BTCUSDT Trading System Configuration
+# Based on PySystemTrade framework adapted for crypto
+
+# Trading rules - multiple EWMAC timeframes optimized for crypto
+trading_rules:
+  # Faster timeframes for crypto (more volatile than futures)
+  ewmac2_8:
+    function: systems.provided.rules.ewmac.ewmac
+    data:
+      - "rawdata.get_daily_prices"
+      - "rawdata.daily_returns_volatility"
+    other_args:
+      Lfast: 2
+      Lslow: 8
+  ewmac4_16:
+    function: systems.provided.rules.ewmac.ewmac
+    data:
+      - "rawdata.get_daily_prices"
+      - "rawdata.daily_returns_volatility"
+    other_args:
+      Lfast: 4
+      Lslow: 16
+  ewmac8_32:
+    function: systems.provided.rules.ewmac.ewmac
+    data:
+      - "rawdata.get_daily_prices"
+      - "rawdata.daily_returns_volatility"
+    other_args:
+      Lfast: 8
+      Lslow: 32
+  ewmac16_64:
+    function: systems.provided.rules.ewmac.ewmac
+    data:
+      - "rawdata.get_daily_prices"
+      - "rawdata.daily_returns_volatility"
+    other_args:
+      Lfast: 16
+      Lslow: 64
+  ewmac32_128:
+    function: systems.provided.rules.ewmac.ewmac
+    data:
+      - "rawdata.get_daily_prices"
+      - "rawdata.daily_returns_volatility"
+    other_args:
+      Lfast: 32
+      Lslow: 128
+
+# Forecast scaling - use estimated scalars
+use_forecast_scale_estimates: True
+forecast_scalar_estimate:
+  pool_instruments: False
+  func: "sysquant.estimators.forecast_scalar.forecast_scalar"
+  backfill: True
+
+# Forecast cap
+forecast_cap: 20.0
+
+# Forecast combination - equal weight initially
+forecast_weights:
+  ewmac2_8: 0.20
+  ewmac4_16: 0.20
+  ewmac8_32: 0.20
+  ewmac16_64: 0.20
+  ewmac32_128: 0.20
+
+# Forecast diversification multiplier
+forecast_div_multiplier: 1.0
+use_forecast_div_mult_estimates: False
+
+# Position sizing - crypto typically higher volatility target
+percentage_vol_target: 25.0  # 25% annual volatility (vs 16% for futures)
+notional_trading_capital: 100000  # $100k starting capital
+base_currency: "USD"
+
+# Instrument list
+instruments: ["BTCUSDT"]
+
+# Instrument weights (only one instrument, so 100%)
+instrument_weights:
+  BTCUSDT: 1.0
+
+# Instrument diversification multiplier (only 1 instrument, so 1.0)
+instrument_div_multiplier: 1.0
+use_instrument_weight_estimates: False
+use_instrument_div_mult_estimates: False
+
+# Volatility calculation
+volatility_calculation:
+  func: "sysquant.estimators.vol.robust_vol_calc"
+  days: 35
+  min_periods: 10
+  vol_abs_min: 0.0000000001
+  vol_floor: True
+  floor_min_quant: 0.05
+  floor_min_periods: 100
+  floor_days: 500
+
+# Price data - we're using CSV
+csv_data_paths:
+  csvFuturesInstrumentData: "pysystemtrade.data.futures.csvconfig"
+  csvFuturesContractPriceData: "pysystemtrade.data.crypto.adjusted_prices_csv"
+  csvFxPricesData: "pysystemtrade.data.futures.fx_csv"
+
+# Costs - simplified for crypto (assume 0.1% per trade)
+costs_multiplier: 1.0
+
+# Other parameters
+average_absolute_forecast: 10.0
